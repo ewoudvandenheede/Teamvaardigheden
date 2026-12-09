@@ -71,6 +71,7 @@ h1 {
     cursor: pointer;
 }
 
+
 .tip-kop:hover {
     background-color: #e5efe7;
 }
@@ -116,6 +117,7 @@ h1 {
     line-height: 1.6;
     color: #586963;
 }
+
 
 @media (prefers-reduced-motion: reduce) {
 

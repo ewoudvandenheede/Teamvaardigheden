@@ -1,0 +1,39 @@
+<section class="timer-page">
+    <h1>Studietimer</h1>
+
+    <label for="timer-mode">Type timer:</label>
+    <select id="timer-mode" #timerMode [value]="mode()" [disabled]="running()"
+        (change)="selectMode(timerMode.value === 'pomodoro' ? 'pomodoro' : 'normal')">
+        <option value="normal">Normale timer</option>
+        <option value="pomodoro">Pomodoro</option>
+    </select>
+
+    <div class="duration" [hidden]="mode() !== 'normal'">
+        <label>
+            Minuten
+            <input #minutes type="number" min="0" max="999" step="1" value="5" [disabled]="running()">
+        </label>
+
+        <label>
+            Seconden
+            <input #seconds type="number" min="0" max="59" step="1" value="0" [disabled]="running()">
+        </label>
+    </div>
+
+    @if (mode() === 'pomodoro') {
+    <p class="phase">{{ phase() }}</p>
+    }
+
+    <div class="clock" role="timer" aria-label="Resterende tijd">{{ clock }}</div>
+
+    <div class="actions">
+        <button type="button" [disabled]="running()" (click)="start(minutes.value, seconds.value)">
+            Start
+        </button>
+        <button type="button" [disabled]="!running()" (click)="end()">
+            Eind
+        </button>
+    </div>
+
+    <p class="status" role="status">{{ message() }}</p>
+</section>

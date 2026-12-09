@@ -1,0 +1,61 @@
+.timer-page {
+    max-width: 28rem;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    text-align: center;
+}
+
+.timer-page {
+    background: linear-gradient(145deg, #f7fcf8, #eaf5ee);
+    border-color: #203b36;
+    box-shadow: 0 0 24px rgba(34, 120, 65, 0.18);
+}
+
+
+
+.duration,
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.duration[hidden] {
+    display: none;
+}
+
+.duration label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+input,
+select,
+button {
+    font: inherit;
+    padding: 0.45rem 0.65rem;
+}
+
+input {
+    width: 5rem;
+}
+
+.phase {
+    margin-bottom: 0;
+    font-weight: 600;
+}
+
+.clock {
+    margin: 1rem 0;
+    font-size: clamp(2.5rem, 10vw, 4rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.status {
+    min-height: 1.5em;
+}
