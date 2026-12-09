@@ -4,12 +4,13 @@
 .top-nav {
     background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
     border-bottom: 4px solid var(--accent);
-    padding: 16px 32px; /* Iets meer ademruimte aan de zijkanten */
+    padding: 16px 32px;
+    /* Iets meer ademruimte aan de zijkanten */
     display: flex;
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    flex-wrap: wrap; 
+    flex-wrap: wrap;
     gap: 16px;
 }
 
@@ -46,11 +47,13 @@
 }
 
 .top-nav nav a {
-    color: white; /* Tekstkleur wit voor contrast met de groene header */
+    color: white;
+    /* Tekstkleur wit voor contrast met de groene header */
     text-decoration: none;
     font-weight: bold;
     padding: 8px 18px;
-    border-radius: 24px; /* Maakt er mooie, moderne 'pil'-vormen van */
+    border-radius: 24px;
+    /* Maakt er mooie, moderne 'pil'-vormen van */
     background-color: transparent;
     border: 2px solid transparent;
     transition: all 0.2s ease-in-out;
@@ -59,15 +62,24 @@
 
 /* Als je er met de muis over gaat */
 .top-nav nav a:hover {
-    background-color: rgba(255, 255, 255, 0.15); /* Subtiel wit transparant laagje */
-    transform: translateY(-2px); /* Wipt heel subtiel omhoog */
+    background-color: rgba(255, 255, 255, 0.15);
+    /* Subtiel wit transparant laagje */
+    transform: translateY(-2px);
+    /* Wipt heel subtiel omhoog */
 }
 
 /* De knop van de pagina waar je NU op bent */
 .top-nav nav a.active {
-    background-color: var(--bg-page); /* Witte achtergrond */
-    color: var(--primary); /* Donkergroene tekst */
+    background-color: var(--bg-page);
+    /* Witte achtergrond */
+    color: var(--primary);
+    /* Donkergroene tekst */
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+a.logo {
+    text-decoration: none;
+    color: inherit;
 }
 
 /* =========================================
