@@ -1,6 +1,8 @@
 import { Component, OnDestroy, signal } from '@angular/core';
 
 type TimerMode = 'normal' | 'pomodoro';
+type PomodoroDuration = 25 | 50;
+type StudyPhase = 'Studeren' | 'Korte pauze' | 'Lange pauze';
 
 @Component({
     selector: 'app-timer-page',
@@ -9,14 +11,11 @@ type TimerMode = 'normal' | 'pomodoro';
     styleUrl: './timer-page.css',
 })
 export class TimerPage implements OnDestroy {
-    private readonly studySeconds = 25 * 60;
-    private readonly shortBreakSeconds = 5 * 60;
-    private readonly longBreakSeconds = 15 * 60;
-
     readonly mode = signal<TimerMode>('normal');
+    readonly pomodoroDuration = signal<PomodoroDuration>(25);
     readonly remainingSeconds = signal(0);
     readonly running = signal(false);
-    readonly phase = signal('Studeren');
+    readonly phase = signal<StudyPhase>('Studeren');
     readonly message = signal('');
 
     private intervalId?: number;
@@ -32,16 +31,28 @@ export class TimerPage implements OnDestroy {
         return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     }
 
-    selectMode(mode: TimerMode): void {
+    selectMode(value: string): void {
+        if (value !== 'normal' && value !== 'pomodoro') {
+            return;
+        }
+
+        this.mode.set(value);
         this.end();
-        this.mode.set(mode);
-        this.resetDisplay();
+    }
+
+    selectPomodoroDuration(value: string): void {
+        if (value !== '25' && value !== '50') {
+            return;
+        }
+
+        this.pomodoroDuration.set(value === '50' ? 50 : 25);
+        this.end();
     }
 
     start(minutes: string, seconds: string): void {
         if (this.running()) return;
 
-        let duration = this.studySeconds;
+        let duration = this.pomodoroDuration() * 60;
 
         if (this.mode() === 'normal') {
             const min = Number(minutes);
@@ -58,7 +69,6 @@ export class TimerPage implements OnDestroy {
             }
         }
 
-        // Activeer audio bij de klik zodat de browser het signaal later kan afspelen.
         if (typeof AudioContext !== 'undefined') {
             this.audioContext ??= new AudioContext();
             void this.audioContext.resume().catch(() => undefined);
@@ -70,19 +80,20 @@ export class TimerPage implements OnDestroy {
 
     end(): void {
         this.stopCountdown();
+        this.completedStudyBlocks = 0;
+        this.phase.set('Studeren');
         this.message.set('');
-        this.resetDisplay();
+
+        const initialSeconds = this.mode() === 'pomodoro'
+            ? this.pomodoroDuration() * 60
+            : 0;
+
+        this.remainingSeconds.set(initialSeconds);
     }
 
     ngOnDestroy(): void {
         this.stopCountdown();
         void this.audioContext?.close().catch(() => undefined);
-    }
-
-    private resetDisplay(): void {
-        this.completedStudyBlocks = 0;
-        this.phase.set('Studeren');
-        this.remainingSeconds.set(this.mode() === 'pomodoro' ? this.studySeconds : 0);
     }
 
     private beginCountdown(seconds: number): void {
@@ -107,16 +118,29 @@ export class TimerPage implements OnDestroy {
         }
 
         if (this.phase() === 'Studeren') {
-            this.completedStudyBlocks++;
-            const longBreak = this.completedStudyBlocks % 4 === 0;
-            this.phase.set(longBreak ? 'Lange pauze' : 'Korte pauze');
-            this.message.set('Studieblok klaar. Tijd voor pauze.');
-            this.beginCountdown(longBreak ? this.longBreakSeconds : this.shortBreakSeconds);
-        } else {
-            this.phase.set('Studeren');
-            this.message.set('Pauze voorbij. Tijd om te studeren.');
-            this.beginCountdown(this.studySeconds);
+            this.beginBreak();
+            return;
         }
+
+        this.phase.set('Studeren');
+        this.message.set('Pauze voorbij. Tijd om te studeren.');
+        this.beginCountdown(this.pomodoroDuration() * 60);
+    }
+
+    private beginBreak(): void {
+        this.completedStudyBlocks++;
+
+        const studyMinutes = this.pomodoroDuration();
+        const longBreak = studyMinutes === 25 && this.completedStudyBlocks % 4 === 0;
+
+        let breakMinutes = studyMinutes === 50 ? 10 : 5;
+        if (longBreak) {
+            breakMinutes = 15;
+        }
+
+        this.phase.set(longBreak ? 'Lange pauze' : 'Korte pauze');
+        this.message.set('Studieblok klaar. Tijd voor pauze.');
+        this.beginCountdown(breakMinutes * 60);
     }
 
     private stopCountdown(): void {
